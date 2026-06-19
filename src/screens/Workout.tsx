@@ -8,7 +8,7 @@ import { ExerciseSheet } from '../components/ExerciseSheet'
 import { SessionSummary, type SummaryData } from '../components/SessionSummary'
 import { findSession, loadProgram } from '../lib/program'
 import { addWorkout, getWorkouts } from '../lib/db'
-import { detectPRs, parseRepRange, totalWorkoutVolume } from '../lib/progression'
+import { detectPRs, parseRepRange, repRecords, totalWorkoutVolume, type RepRecord } from '../lib/progression'
 import { uid } from '../lib/util'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { unlockAudio } from '../lib/sound'
@@ -77,6 +77,13 @@ export function Workout() {
       }
       map[ex.id] = found
     }
+    return map
+  }, [session, history])
+
+  const repRecordsByExercise = useMemo(() => {
+    const map: Record<string, Map<number, RepRecord>> = {}
+    if (!session) return map
+    for (const ex of session.exercises) map[ex.id] = repRecords(history, ex.id)
     return map
   }, [session, history])
 
@@ -247,6 +254,7 @@ export function Workout() {
               sets={sets[ex.id] ?? []}
               prevLog={prevByExercise[ex.id]?.log ?? null}
               prevDate={prevByExercise[ex.id]?.date ?? null}
+              repRecords={repRecordsByExercise[ex.id] ?? new Map()}
               showRpe={showRpe}
               onChangeSet={(i, patch) => changeSet(ex.id, i, patch)}
               onToggleSet={(i) => toggleSet(ex, i)}
@@ -277,7 +285,12 @@ export function Workout() {
         initialWeight={plate.weight}
         onClose={() => setPlate((p) => ({ ...p, open: false }))}
       />
-      <ExerciseSheet open={info != null} exercise={info} onClose={() => setInfo(null)} />
+      <ExerciseSheet
+        open={info != null}
+        exercise={info}
+        repRecords={info ? (repRecordsByExercise[info.id] ?? new Map()) : undefined}
+        onClose={() => setInfo(null)}
+      />
       <SessionSummary
         open={summary != null}
         data={summary}

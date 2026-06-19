@@ -112,6 +112,33 @@ export function deloadNudge(workouts: WorkoutLog[]): string | null {
   return null
 }
 
+export interface RepRecord {
+  weightKg: number
+  reps: number
+  date: string
+}
+
+/**
+ * Record par nombre de répétitions pour un exercice : meilleur poids jamais
+ * réalisé à EXACTEMENT N reps. Map<reps, RepRecord>.
+ */
+export function repRecords(workouts: WorkoutLog[], exerciseId: string): Map<number, RepRecord> {
+  const map = new Map<number, RepRecord>()
+  for (const w of workouts) {
+    for (const e of w.entries) {
+      if (e.exerciseId !== exerciseId) continue
+      for (const s of e.sets) {
+        if (!s.done || s.weightKg == null || s.reps == null || s.reps <= 0) continue
+        const cur = map.get(s.reps)
+        if (!cur || s.weightKg > cur.weightKg) {
+          map.set(s.reps, { weightKg: s.weightKg, reps: s.reps, date: w.date })
+        }
+      }
+    }
+  }
+  return map
+}
+
 export function totalWorkoutVolume(w: WorkoutLog): number {
   let v = 0
   for (const e of w.entries)

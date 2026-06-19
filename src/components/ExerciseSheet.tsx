@@ -1,6 +1,7 @@
 import { Sheet } from './ui/Sheet'
 import { ExerciseSchema } from './ExerciseSchema'
 import { BodyMap, muscleLabel } from './BodyMap'
+import type { RepRecord } from '../lib/progression'
 import type { Exercise, MuscleGroup } from '../types'
 
 const CUE_LABELS = ['Setup', 'Exécution', 'À éviter']
@@ -9,12 +10,16 @@ export function ExerciseSheet({
   open,
   onClose,
   exercise,
+  repRecords,
 }: {
   open: boolean
   onClose: () => void
   exercise: Exercise | null
+  repRecords?: Map<number, RepRecord>
 }) {
   if (!exercise) return null
+
+  const records = repRecords ? [...repRecords.values()].sort((a, b) => a.reps - b.reps) : []
 
   const highlight: Partial<Record<MuscleGroup, number>> = {}
   for (const m of exercise.muscles?.primary ?? []) highlight[m] = 1
@@ -78,6 +83,28 @@ export function ExerciseSheet({
               <p className="text-[15px] leading-snug">{cue}</p>
             </div>
           ))}
+        </div>
+      )}
+
+      {records.length > 0 && (
+        <div className="mt-4">
+          <h3 className="mb-2 text-[13px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-2)' }}>
+            Tes records par reps
+          </h3>
+          <div className="glass flex flex-wrap gap-2 p-3">
+            {records.map((r) => (
+              <span
+                key={r.reps}
+                className="rounded-xl px-3 py-1.5 text-[14px]"
+                style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
+              >
+                <span style={{ color: 'var(--text-2)' }}>{r.reps} reps</span>{' '}
+                <span className="font-bold" style={{ color: 'var(--accent)' }}>
+                  {r.weightKg} kg
+                </span>
+              </span>
+            ))}
+          </div>
         </div>
       )}
 

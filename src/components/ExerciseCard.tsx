@@ -3,7 +3,7 @@ import type { Exercise, ExerciseLog, SetLog } from '../types'
 import { ExerciseSchema } from './ExerciseSchema'
 import { SetRow } from './SetRow'
 import { CheckIcon, InfoIcon, PlatesIcon } from './icons'
-import { suggestNextSet, summarizeExerciseLog } from '../lib/progression'
+import { suggestNextSet, summarizeExerciseLog, type RepRecord } from '../lib/progression'
 import { relativeDay } from '../lib/util'
 
 export function ExerciseCard({
@@ -11,6 +11,7 @@ export function ExerciseCard({
   sets,
   prevLog,
   prevDate,
+  repRecords,
   showRpe,
   onChangeSet,
   onToggleSet,
@@ -22,6 +23,7 @@ export function ExerciseCard({
   sets: SetLog[]
   prevLog: ExerciseLog | null
   prevDate: string | null
+  repRecords: Map<number, RepRecord>
   showRpe: boolean
   onChangeSet: (i: number, patch: Partial<SetLog>) => void
   onToggleSet: (i: number) => void
@@ -129,6 +131,7 @@ export function ExerciseCard({
                 index={i}
                 set={s}
                 prev={prevLog?.sets[i] ? { weightKg: prevLog.sets[i].weightKg, reps: prevLog.sets[i].reps } : null}
+                records={repRecords}
                 showRpe={showRpe}
                 onChange={(patch) => onChangeSet(i, patch)}
                 onToggle={() => onToggleSet(i)}
