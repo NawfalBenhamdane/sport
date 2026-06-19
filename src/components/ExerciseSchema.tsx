@@ -1,8 +1,67 @@
 import type { ReactNode } from 'react'
 
-// Schémas SVG minimalistes, profil, trait épais arrondi, currentColor.
-// Chaque mouvement = parties fixes (shared) + 2 poses (a = départ, b = fin).
-// Animé = crossfade a↔b en boucle (cf. .pose-a-anim / .pose-b-anim dans index.css).
+// Schémas SVG : figure humaine de profil construite à partir d'articulations
+// (tête, tronc, bras coude/main, jambe genou/pied) + matériel. Trait épais
+// arrondi, currentColor. Chaque mouvement = décor fixe (shared) + 2 poses
+// (a = départ, b = fin) animées en crossfade (.pose-a-anim / .pose-b-anim).
+
+type P = [number, number]
+
+interface J {
+  head: P
+  neck: P
+  hip: P
+  elbow: P
+  hand: P
+  knee: P
+  foot: P
+}
+
+const seg = (a: P, b: P) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
+const dot = (p: P, r = 7) => <circle cx={p[0]} cy={p[1]} r={r} fill="currentColor" stroke="none" />
+
+/** Corps : tête, tronc, bras (épaule→coude→main), jambe (hanche→genou→pied). */
+function fig(j: J): ReactNode {
+  return (
+    <>
+      {dot(j.head, 7)}
+      {seg(j.neck, j.hip)}
+      {seg(j.neck, j.elbow)}
+      {seg(j.elbow, j.hand)}
+      {seg(j.hip, j.knee)}
+      {seg(j.knee, j.foot)}
+    </>
+  )
+}
+
+const barbell = (h: P, half = 15, r = 6) => (
+  <>
+    {seg([h[0] - half, h[1]], [h[0] + half, h[1]])}
+    {dot([h[0] - half, h[1]], r)}
+    {dot([h[0] + half, h[1]], r)}
+  </>
+)
+const dumbbell = (h: P) => (
+  <>
+    {seg([h[0] - 8, h[1]], [h[0] + 8, h[1]])}
+    {dot([h[0] - 8, h[1]], 4)}
+    {dot([h[0] + 8, h[1]], 4)}
+  </>
+)
+const thin = (a: P, b: P) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} strokeWidth={3} />
+
+const ArrowUp = ({ x, y1, y2 }: { x: number; y1: number; y2: number }) => (
+  <g strokeWidth={3.5} opacity={0.5}>
+    <line x1={x} y1={y1} x2={x} y2={y2} />
+    <polyline points={`${x - 5},${y2 + 6} ${x},${y2} ${x + 5},${y2 + 6}`} />
+  </g>
+)
+const ArrowDown = ({ x, y1, y2 }: { x: number; y1: number; y2: number }) => (
+  <g strokeWidth={3.5} opacity={0.5}>
+    <line x1={x} y1={y1} x2={x} y2={y2} />
+    <polyline points={`${x - 5},${y2 - 6} ${x},${y2} ${x + 5},${y2 - 6}`} />
+  </g>
+)
 
 interface Pose {
   shared?: ReactNode
@@ -10,492 +69,359 @@ interface Pose {
   b: ReactNode
 }
 
-const disc = (cx: number, cy: number, r = 6) => (
-  <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />
-)
-const head = (cx: number, cy: number, r = 7) => (
-  <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />
-)
-
-const ArrowUp = ({ x, y1, y2 }: { x: number; y1: number; y2: number }) => (
-  <g strokeWidth={3.5} opacity={0.55}>
-    <line x1={x} y1={y1} x2={x} y2={y2} />
-    <polyline points={`${x - 5},${y2 + 6} ${x},${y2} ${x + 5},${y2 + 6}`} />
-  </g>
-)
-const ArrowDown = ({ x, y1, y2 }: { x: number; y1: number; y2: number }) => (
-  <g strokeWidth={3.5} opacity={0.55}>
-    <line x1={x} y1={y1} x2={x} y2={y2} />
-    <polyline points={`${x - 5},${y2 - 6} ${x},${y2} ${x + 5},${y2 - 6}`} />
-  </g>
-)
-
 const SCHEMAS: Record<string, Pose> = {
+  // Allongé sur banc, pousse vertical
   'bench-press': {
     shared: (
       <>
-        <line x1={20} y1={96} x2={100} y2={96} />
-        <line x1={30} y1={96} x2={30} y2={110} />
-        <line x1={90} y1={96} x2={90} y2={110} />
-        {head(30, 82)}
-        <line x1={37} y1={85} x2={94} y2={89} />
-        <ArrowUp x={104} y1={74} y2={46} />
+        {thin([18, 92], [104, 92])}
+        {thin([30, 92], [30, 106])}
+        {thin([92, 92], [92, 106])}
+        <ArrowUp x={108} y1={70} y2={44} />
       </>
     ),
     a: (
       <>
-        <line x1={60} y1={87} x2={62} y2={52} />
-        <line x1={44} y1={50} x2={80} y2={50} />
-        {disc(44, 50)}
-        {disc(80, 50)}
+        {fig({ head: [32, 70], neck: [42, 73], hip: [88, 78], elbow: [60, 62], hand: [60, 46], knee: [100, 84], foot: [112, 80] })}
+        {barbell([60, 46])}
       </>
     ),
     b: (
       <>
-        <line x1={60} y1={87} x2={58} y2={68} />
-        <line x1={42} y1={66} x2={78} y2={66} />
-        {disc(42, 66)}
-        {disc(78, 66)}
+        {fig({ head: [32, 70], neck: [42, 73], hip: [88, 78], elbow: [58, 66], hand: [60, 58], knee: [100, 84], foot: [112, 80] })}
+        {barbell([60, 58])}
       </>
     ),
   },
 
+  // Banc incliné, haltères
   'incline-press': {
     shared: (
       <>
-        <line x1={28} y1={104} x2={86} y2={52} />
-        <line x1={28} y1={104} x2={40} y2={104} />
-        {head(82, 48)}
-        <line x1={76} y1={54} x2={44} y2={92} />
-        <ArrowUp x={104} y1={70} y2={40} />
+        {thin([30, 104], [86, 54])}
+        {thin([30, 104], [44, 104])}
+        <ArrowUp x={104} y1={68} y2={42} />
       </>
     ),
     a: (
       <>
-        <line x1={72} y1={58} x2={80} y2={32} />
-        <line x1={74} y1={32} x2={86} y2={32} />
-        {disc(74, 32, 5)}
-        {disc(86, 32, 5)}
+        {fig({ head: [80, 50], neck: [72, 57], hip: [44, 88], elbow: [66, 44], hand: [74, 32], knee: [30, 96], foot: [22, 104] })}
+        {dumbbell([74, 32])}
       </>
     ),
     b: (
       <>
-        <line x1={72} y1={58} x2={74} y2={50} />
-        <line x1={68} y1={50} x2={80} y2={50} />
-        {disc(68, 50, 5)}
-        {disc(80, 50, 5)}
+        {fig({ head: [80, 50], neck: [72, 57], hip: [44, 88], elbow: [64, 52], hand: [70, 52], knee: [30, 96], foot: [22, 104] })}
+        {dumbbell([70, 52])}
       </>
     ),
   },
 
+  // Développé militaire debout
   'overhead-press': {
-    shared: (
-      <>
-        {head(60, 40)}
-        <line x1={60} y1={47} x2={60} y2={86} />
-        <line x1={60} y1={86} x2={50} y2={108} />
-        <line x1={60} y1={86} x2={70} y2={108} />
-        <ArrowUp x={98} y1={56} y2={28} />
-      </>
-    ),
+    shared: <ArrowUp x={96} y1={52} y2={24} />,
     a: (
       <>
-        <line x1={60} y1={56} x2={58} y2={26} />
-        <line x1={42} y1={24} x2={78} y2={24} />
-        {disc(42, 24)}
-        {disc(78, 24)}
+        {fig({ head: [60, 30], neck: [60, 38], hip: [60, 74], elbow: [60, 30], hand: [60, 22], knee: [58, 96], foot: [54, 112] })}
+        {barbell([60, 22])}
       </>
     ),
     b: (
       <>
-        <line x1={60} y1={56} x2={56} y2={48} />
-        <line x1={42} y1={46} x2={78} y2={46} />
-        {disc(42, 46)}
-        {disc(78, 46)}
+        {fig({ head: [60, 30], neck: [60, 38], hip: [60, 74], elbow: [50, 46], hand: [60, 44], knee: [58, 96], foot: [54, 112] })}
+        {barbell([60, 44])}
       </>
     ),
   },
 
+  // Élévations latérales
   'lateral-raise': {
-    shared: (
-      <>
-        {head(60, 36)}
-        <line x1={60} y1={43} x2={60} y2={84} />
-        <line x1={60} y1={84} x2={50} y2={106} />
-        <line x1={60} y1={84} x2={70} y2={106} />
-        <ArrowUp x={94} y1={70} y2={48} />
-        <ArrowUp x={26} y1={70} y2={48} />
-      </>
-    ),
+    shared: <ArrowUp x={98} y1={70} y2={44} />,
     a: (
       <>
-        <line x1={60} y1={56} x2={44} y2={70} />
-        <line x1={60} y1={56} x2={76} y2={70} />
-        {disc(42, 71, 5)}
-        {disc(78, 71, 5)}
+        {fig({ head: [60, 30], neck: [60, 38], hip: [60, 76], elbow: [70, 56], hand: [76, 74], knee: [58, 98], foot: [54, 114] })}
+        {dumbbell([76, 74])}
       </>
     ),
     b: (
       <>
-        <line x1={60} y1={54} x2={40} y2={50} />
-        <line x1={60} y1={54} x2={80} y2={50} />
-        {disc(38, 50, 5)}
-        {disc(82, 50, 5)}
+        {fig({ head: [60, 30], neck: [60, 38], hip: [60, 76], elbow: [78, 44], hand: [94, 42], knee: [58, 98], foot: [54, 114] })}
+        {dumbbell([94, 42])}
       </>
     ),
   },
 
+  // Dips aux barres parallèles
   dips: {
     shared: (
       <>
-        <line x1={30} y1={40} x2={30} y2={96} />
-        <line x1={90} y1={40} x2={90} y2={96} />
-        <line x1={30} y1={48} x2={48} y2={48} />
-        <line x1={90} y1={48} x2={72} y2={48} />
-        <ArrowUp x={104} y1={78} y2={54} />
+        {thin([44, 44], [44, 96])}
+        {thin([76, 44], [76, 96])}
+        {thin([40, 46], [56, 46])}
+        {thin([64, 46], [80, 46])}
+        <ArrowUp x={102} y1={78} y2={54} />
       </>
     ),
     a: (
       <>
-        {head(58, 40)}
-        <line x1={60} y1={47} x2={62} y2={84} />
-        <line x1={60} y1={50} x2={48} y2={48} />
-        <line x1={60} y1={50} x2={72} y2={48} />
-        <line x1={62} y1={84} x2={58} y2={104} />
+        {fig({ head: [60, 40], neck: [60, 48], hip: [60, 80], elbow: [54, 54], hand: [48, 46], knee: [64, 98], foot: [66, 112] })}
       </>
     ),
     b: (
       <>
-        {head(58, 56)}
-        <line x1={60} y1={63} x2={62} y2={96} />
-        <line x1={60} y1={66} x2={48} y2={48} />
-        <line x1={60} y1={66} x2={72} y2={48} />
-        <line x1={62} y1={96} x2={58} y2={112} />
+        {fig({ head: [60, 52], neck: [60, 60], hip: [60, 92], elbow: [50, 56], hand: [48, 46], knee: [64, 108], foot: [66, 120] })}
       </>
     ),
   },
 
+  // Extension triceps à la poulie
   'triceps-pushdown': {
     shared: (
       <>
-        <line x1={70} y1={14} x2={70} y2={40} />
-        {head(52, 40)}
-        <line x1={52} y1={47} x2={52} y2={86} />
-        <line x1={52} y1={86} x2={44} y2={108} />
-        <line x1={52} y1={86} x2={60} y2={108} />
-        <line x1={52} y1={54} x2={66} y2={50} />
-        <ArrowDown x={92} y1={52} y2={78} />
+        {thin([70, 14], [70, 40])}
+        {dot([70, 14], 4)}
+        <ArrowDown x={96} y1={52} y2={80} />
       </>
     ),
     a: (
       <>
-        <line x1={66} y1={50} x2={70} y2={66} />
-        <line x1={64} y1={66} x2={76} y2={66} />
+        {fig({ head: [50, 36], neck: [50, 44], hip: [50, 84], elbow: [58, 64], hand: [66, 52], knee: [48, 104], foot: [44, 116] })}
+        {thin([70, 16], [66, 52])}
+        {dot([66, 52], 4)}
       </>
     ),
     b: (
       <>
-        <line x1={66} y1={50} x2={70} y2={88} />
-        <line x1={64} y1={88} x2={76} y2={88} />
+        {fig({ head: [50, 36], neck: [50, 44], hip: [50, 84], elbow: [58, 64], hand: [66, 84], knee: [48, 104], foot: [44, 116] })}
+        {thin([70, 16], [66, 84])}
+        {dot([66, 84], 4)}
       </>
     ),
   },
 
+  // Tirage vertical assis
   'lat-pulldown': {
     shared: (
       <>
-        <line x1={35} y1={18} x2={85} y2={18} />
-        {disc(35, 18, 5)}
-        {disc(85, 18, 5)}
-        {head(60, 50)}
-        <line x1={60} y1={57} x2={60} y2={86} />
-        <line x1={60} y1={86} x2={82} y2={86} />
-        <line x1={60} y1={86} x2={54} y2={106} />
+        {thin([60, 10], [60, 18])}
         <ArrowDown x={100} y1={40} y2={66} />
       </>
     ),
     a: (
       <>
-        <line x1={56} y1={48} x2={42} y2={24} />
-        <line x1={64} y1={48} x2={78} y2={24} />
-        <line x1={40} y1={22} x2={80} y2={22} />
+        {fig({ head: [60, 50], neck: [60, 57], hip: [60, 84], elbow: [52, 40], hand: [50, 24], knee: [82, 84], foot: [86, 102] })}
+        {barbell([60, 22], 22, 5)}
+        {thin([60, 18], [60, 22])}
       </>
     ),
     b: (
       <>
-        <line x1={56} y1={50} x2={46} y2={40} />
-        <line x1={64} y1={50} x2={74} y2={40} />
-        <line x1={44} y1={38} x2={76} y2={38} />
+        {fig({ head: [60, 50], neck: [60, 57], hip: [60, 84], elbow: [54, 50], hand: [56, 44], knee: [82, 84], foot: [86, 102] })}
+        {barbell([60, 42], 18, 5)}
+        {thin([60, 18], [60, 42])}
       </>
     ),
   },
 
+  // Rowing barre penché
   'barbell-row': {
-    shared: (
-      <>
-        {head(34, 44)}
-        <line x1={40} y1={48} x2={86} y2={66} />
-        <line x1={86} y1={66} x2={86} y2={104} />
-        <ArrowUp x={104} y1={86} y2={62} />
-      </>
-    ),
+    shared: <ArrowUp x={104} y1={88} y2={62} />,
     a: (
       <>
-        <line x1={74} y1={62} x2={74} y2={92} />
-        <line x1={58} y1={92} x2={90} y2={92} />
-        {disc(58, 92)}
-        {disc(90, 92)}
+        {fig({ head: [32, 46], neck: [42, 50], hip: [80, 66], elbow: [60, 74], hand: [62, 90], knee: [86, 90], foot: [94, 104] })}
+        {barbell([62, 90])}
       </>
     ),
     b: (
       <>
-        <line x1={74} y1={62} x2={74} y2={70} />
-        <line x1={58} y1={70} x2={90} y2={70} />
-        {disc(58, 70)}
-        {disc(90, 70)}
+        {fig({ head: [32, 46], neck: [42, 50], hip: [80, 66], elbow: [58, 60], hand: [58, 68], knee: [86, 90], foot: [94, 104] })}
+        {barbell([58, 68])}
       </>
     ),
   },
 
+  // Tirage horizontal assis
   'seated-row': {
     shared: (
       <>
-        {head(36, 46)}
-        <line x1={36} y1={53} x2={36} y2={82} />
-        <line x1={36} y1={82} x2={66} y2={82} />
-        <line x1={66} y1={82} x2={66} y2={98} />
-        <line x1={88} y1={30} x2={88} y2={86} />
-        <ArrowUp x={16} y1={66} y2={44} />
+        {thin([92, 28], [92, 88])}
+        {thin([24, 88], [44, 88])}
+        <ArrowUp x={16} y1={70} y2={48} />
       </>
     ),
     a: (
       <>
-        <line x1={40} y1={58} x2={84} y2={64} />
-        <line x1={82} y1={58} x2={82} y2={70} />
+        {fig({ head: [42, 44], neck: [42, 51], hip: [42, 82], elbow: [60, 60], hand: [78, 62], knee: [66, 82], foot: [66, 96] })}
+        {thin([90, 40], [78, 62])}
+        {dot([78, 62], 4)}
       </>
     ),
     b: (
       <>
-        <line x1={40} y1={58} x2={56} y2={62} />
-        <line x1={54} y1={56} x2={54} y2={68} />
+        {fig({ head: [40, 44], neck: [40, 51], hip: [40, 82], elbow: [46, 58], hand: [58, 62], knee: [66, 82], foot: [66, 96] })}
+        {thin([90, 40], [58, 62])}
+        {dot([58, 62], 4)}
       </>
     ),
   },
 
+  // Face pull
   'face-pull': {
     shared: (
       <>
-        <line x1={92} y1={28} x2={92} y2={40} />
-        {head(48, 46)}
-        <line x1={48} y1={53} x2={48} y2={88} />
-        <line x1={48} y1={88} x2={40} y2={108} />
-        <line x1={48} y1={88} x2={56} y2={108} />
-        <ArrowUp x={20} y1={64} y2={46} />
+        {thin([92, 24], [92, 36])}
+        {dot([92, 24], 4)}
+        <ArrowUp x={18} y1={64} y2={44} />
       </>
     ),
     a: (
       <>
-        <line x1={50} y1={56} x2={74} y2={44} />
-        <line x1={50} y1={58} x2={74} y2={50} />
-        <line x1={74} y1={40} x2={74} y2={54} />
+        {fig({ head: [50, 44], neck: [50, 52], hip: [50, 86], elbow: [64, 50], hand: [80, 44], knee: [48, 104], foot: [44, 116] })}
+        {thin([92, 30], [80, 44])}
+        {dot([80, 44], 4)}
       </>
     ),
     b: (
       <>
-        <line x1={50} y1={56} x2={62} y2={36} />
-        <line x1={50} y1={58} x2={62} y2={56} />
-        <line x1={60} y1={32} x2={60} y2={60} />
+        {fig({ head: [50, 44], neck: [50, 52], hip: [50, 86], elbow: [56, 44], hand: [62, 38], knee: [48, 104], foot: [44, 116] })}
+        {thin([92, 30], [62, 38])}
+        {dot([62, 38], 4)}
       </>
     ),
   },
 
+  // Curl barre debout
   'biceps-curl': {
-    shared: (
-      <>
-        {head(60, 32)}
-        <line x1={60} y1={39} x2={60} y2={82} />
-        <line x1={60} y1={82} x2={50} y2={106} />
-        <line x1={60} y1={82} x2={70} y2={106} />
-        <line x1={60} y1={52} x2={56} y2={74} />
-        <ArrowUp x={92} y1={74} y2={50} />
-      </>
-    ),
+    shared: <ArrowUp x={94} y1={76} y2={52} />,
     a: (
       <>
-        <line x1={56} y1={74} x2={70} y2={78} />
-        <line x1={64} y1={78} x2={78} y2={78} />
-        {disc(64, 78, 5)}
-        {disc(78, 78, 5)}
+        {fig({ head: [60, 30], neck: [60, 38], hip: [60, 76], elbow: [60, 58], hand: [64, 80], knee: [58, 98], foot: [54, 114] })}
+        {barbell([64, 80], 13, 5)}
       </>
     ),
     b: (
       <>
-        <line x1={56} y1={74} x2={66} y2={52} />
-        <line x1={60} y1={50} x2={74} y2={52} />
-        {disc(60, 50, 5)}
-        {disc(74, 52, 5)}
+        {fig({ head: [60, 30], neck: [60, 38], hip: [60, 76], elbow: [60, 58], hand: [56, 50], knee: [58, 98], foot: [54, 114] })}
+        {barbell([56, 50], 13, 5)}
       </>
     ),
   },
 
+  // Curl incliné assis
   'incline-curl': {
     shared: (
       <>
-        <line x1={34} y1={104} x2={78} y2={56} />
-        <line x1={34} y1={104} x2={46} y2={104} />
-        {head(74, 52)}
-        <line x1={70} y1={56} x2={46} y2={92} />
+        {thin([34, 104], [80, 56])}
+        {thin([34, 104], [48, 104])}
+        <ArrowUp x={102} y1={92} y2={66} />
+      </>
+    ),
+    a: (
+      <>
+        {fig({ head: [76, 52], neck: [70, 58], hip: [46, 90], elbow: [68, 64], hand: [72, 88], knee: [32, 98], foot: [24, 106] })}
+        {dumbbell([72, 88])}
+      </>
+    ),
+    b: (
+      <>
+        {fig({ head: [76, 52], neck: [70, 58], hip: [46, 90], elbow: [68, 64], hand: [76, 66], knee: [32, 98], foot: [24, 106] })}
+        {dumbbell([76, 66])}
+      </>
+    ),
+  },
+
+  // Squat barre
+  squat: {
+    shared: <ArrowUp x={98} y1={84} y2={56} />,
+    a: (
+      <>
+        {fig({ head: [60, 28], neck: [60, 36], hip: [60, 72], elbow: [50, 44], hand: [44, 40], knee: [58, 94], foot: [56, 112] })}
+        {barbell([60, 38])}
+      </>
+    ),
+    b: (
+      <>
+        {fig({ head: [58, 44], neck: [58, 52], hip: [54, 82], elbow: [48, 58], hand: [42, 54], knee: [42, 84], foot: [48, 112] })}
+        {barbell([58, 54])}
+      </>
+    ),
+  },
+
+  // Soulevé de terre roumain
+  rdl: {
+    shared: <ArrowUp x={100} y1={84} y2={56} />,
+    a: (
+      <>
+        {fig({ head: [60, 28], neck: [60, 36], hip: [60, 74], elbow: [60, 54], hand: [60, 70], knee: [60, 96], foot: [58, 114] })}
+        {barbell([60, 70])}
+      </>
+    ),
+    b: (
+      <>
+        {fig({ head: [38, 52], neck: [46, 56], hip: [76, 70], elbow: [54, 70], hand: [56, 88], knee: [72, 94], foot: [70, 112] })}
+        {barbell([56, 88])}
+      </>
+    ),
+  },
+
+  // Presse à cuisses
+  'leg-press': {
+    shared: (
+      <>
+        {thin([18, 56], [18, 92])}
+        {thin([18, 92], [40, 92])}
+        <ArrowUp x={104} y1={68} y2={42} />
+      </>
+    ),
+    a: (
+      <>
+        {fig({ head: [28, 70], neck: [34, 74], hip: [54, 82], elbow: [40, 78], hand: [30, 78], knee: [78, 62], foot: [92, 46] })}
+        {thin([86, 40], [98, 54])}
+      </>
+    ),
+    b: (
+      <>
+        {fig({ head: [28, 70], neck: [34, 74], hip: [54, 82], elbow: [40, 78], hand: [30, 78], knee: [70, 72], foot: [76, 58] })}
+        {thin([70, 52], [82, 66])}
+      </>
+    ),
+  },
+
+  // Leg curl allongé
+  'leg-curl': {
+    shared: (
+      <>
+        {thin([22, 66], [82, 66])}
         <ArrowUp x={100} y1={92} y2={66} />
       </>
     ),
     a: (
       <>
-        <line x1={66} y1={62} x2={70} y2={90} />
-        <line x1={64} y1={90} x2={78} y2={90} />
-        {disc(64, 90, 5)}
-        {disc(78, 90, 5)}
+        {fig({ head: [26, 58], neck: [34, 62], hip: [70, 66], elbow: [44, 60], hand: [30, 60], knee: [80, 66], foot: [92, 86] })}
+        {dumbbell([92, 86])}
       </>
     ),
     b: (
       <>
-        <line x1={66} y1={62} x2={72} y2={66} />
-        <line x1={66} y1={64} x2={80} y2={66} />
-        {disc(66, 64, 5)}
-        {disc(80, 66, 5)}
+        {fig({ head: [26, 58], neck: [34, 62], hip: [70, 66], elbow: [44, 60], hand: [30, 60], knee: [80, 66], foot: [74, 46] })}
+        {dumbbell([74, 46])}
       </>
     ),
   },
 
-  squat: {
-    shared: (
-      <>
-        <ArrowUp x={100} y1={86} y2={56} />
-      </>
-    ),
-    a: (
-      <>
-        {head(60, 30)}
-        <line x1={60} y1={37} x2={60} y2={66} />
-        <line x1={60} y1={66} x2={58} y2={88} />
-        <line x1={58} y1={88} x2={64} y2={108} />
-        <line x1={44} y1={40} x2={76} y2={40} />
-        {disc(44, 40)}
-        {disc(76, 40)}
-      </>
-    ),
-    b: (
-      <>
-        {head(58, 48)}
-        <line x1={58} y1={55} x2={56} y2={78} />
-        <line x1={56} y1={78} x2={42} y2={86} />
-        <line x1={42} y1={86} x2={48} y2={108} />
-        <line x1={42} y1={56} x2={74} y2={56} />
-        {disc(42, 56)}
-        {disc(74, 56)}
-      </>
-    ),
-  },
-
-  rdl: {
-    shared: (
-      <>
-        <ArrowUp x={102} y1={84} y2={56} />
-        <line x1={60} y1={84} x2={62} y2={108} />
-      </>
-    ),
-    a: (
-      <>
-        {head(60, 34)}
-        <line x1={60} y1={41} x2={60} y2={84} />
-        <line x1={60} y1={60} x2={58} y2={86} />
-        <line x1={44} y1={88} x2={76} y2={88} />
-        {disc(44, 88)}
-        {disc(76, 88)}
-      </>
-    ),
-    b: (
-      <>
-        {head(40, 56)}
-        <line x1={46} y1={58} x2={62} y2={78} />
-        <line x1={50} y1={66} x2={50} y2={92} />
-        <line x1={36} y1={94} x2={68} y2={94} />
-        {disc(36, 94)}
-        {disc(68, 94)}
-      </>
-    ),
-  },
-
-  'leg-press': {
-    shared: (
-      <>
-        <line x1={20} y1={96} x2={56} y2={96} />
-        {head(28, 84)}
-        <line x1={34} y1={88} x2={58} y2={86} />
-        <line x1={88} y1={26} x2={88} y2={70} />
-        <ArrowUp x={104} y1={70} y2={44} />
-      </>
-    ),
-    a: (
-      <>
-        <line x1={58} y1={86} x2={74} y2={64} />
-        <line x1={74} y1={64} x2={82} y2={44} />
-        <line x1={78} y1={40} x2={90} y2={48} />
-      </>
-    ),
-    b: (
-      <>
-        <line x1={58} y1={86} x2={70} y2={74} />
-        <line x1={70} y1={74} x2={72} y2={60} />
-        <line x1={66} y1={58} x2={78} y2={64} />
-      </>
-    ),
-  },
-
-  'leg-curl': {
-    shared: (
-      <>
-        <line x1={22} y1={64} x2={78} y2={64} />
-        {head(28, 56)}
-        <line x1={34} y1={64} x2={78} y2={64} />
-        <ArrowUp x={100} y1={92} y2={64} />
-      </>
-    ),
-    a: (
-      <>
-        <line x1={78} y1={64} x2={86} y2={92} />
-        {disc(86, 94, 5)}
-      </>
-    ),
-    b: (
-      <>
-        <line x1={78} y1={64} x2={70} y2={50} />
-        {disc(68, 48, 5)}
-      </>
-    ),
-  },
-
+  // Mollets debout
   'calf-raise': {
-    shared: (
-      <>
-        {head(60, 30)}
-        <line x1={60} y1={37} x2={60} y2={74} />
-        <line x1={60} y1={50} x2={48} y2={46} />
-        <line x1={60} y1={50} x2={72} y2={46} />
-        {disc(46, 46, 5)}
-        {disc(74, 46, 5)}
-        <ArrowUp x={96} y1={86} y2={62} />
-      </>
-    ),
+    shared: <ArrowUp x={94} y1={86} y2={62} />,
     a: (
       <>
-        <line x1={60} y1={74} x2={60} y2={100} />
-        <line x1={54} y1={100} x2={68} y2={100} />
+        {fig({ head: [60, 32], neck: [60, 40], hip: [60, 76], elbow: [66, 58], hand: [72, 78], knee: [60, 98], foot: [60, 110] })}
+        {dumbbell([72, 78])}
       </>
     ),
     b: (
       <>
-        <line x1={60} y1={66} x2={60} y2={92} />
-        <line x1={56} y1={92} x2={66} y2={100} />
+        {fig({ head: [60, 24], neck: [60, 32], hip: [60, 68], elbow: [66, 50], hand: [72, 70], knee: [60, 90], foot: [62, 100] })}
+        {dumbbell([72, 70])}
       </>
     ),
   },
@@ -504,16 +430,16 @@ const SCHEMAS: Record<string, Pose> = {
 const FALLBACK: Pose = {
   shared: (
     <>
-      {head(60, 40)}
-      <line x1={60} y1={47} x2={60} y2={84} />
-      <line x1={60} y1={60} x2={44} y2={74} />
-      <line x1={60} y1={60} x2={76} y2={74} />
-      <line x1={60} y1={84} x2={48} y2={108} />
-      <line x1={60} y1={84} x2={72} y2={108} />
+      {dot([60, 40], 7)}
+      {seg([60, 47], [60, 84])}
+      {seg([60, 60], [44, 74])}
+      {seg([60, 60], [76, 74])}
+      {seg([60, 84], [48, 108])}
+      {seg([60, 84], [72, 108])}
     </>
   ),
   a: (
-    <text x={86} y={36} fontSize={26} fontWeight={700} fill="currentColor" stroke="none">
+    <text x={84} y={36} fontSize={26} fontWeight={700} fill="currentColor" stroke="none">
       ?
     </text>
   ),
