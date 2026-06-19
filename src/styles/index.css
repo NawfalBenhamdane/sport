@@ -1,0 +1,241 @@
+@import 'tailwindcss';
+
+/* Variante sombre pilotée par l'attribut data-theme (et non par prefers-color-scheme) */
+@custom-variant dark (&:where([data-theme='dark'] *));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+    system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------- Tokens thème clair (défaut) ---------- */
+:root {
+  --bg-base: #eaeef5;
+  --text-1: #15171c;
+  --text-2: #5b6472;
+  --accent: #007aff;
+  --accent-rgb: 0, 122, 255;
+  --success: #34c759;
+  --success-rgb: 52, 199, 89;
+  --danger: #ff3b30;
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 10px 34px rgba(31, 38, 95, 0.13);
+
+  --radius: 24px;
+  color-scheme: light;
+}
+
+/* ---------- Midnight glass ---------- */
+[data-theme='dark'] {
+  --bg-base: #0a0c10;
+  --text-1: #f4f5f7;
+  --text-2: #9aa2ae;
+  --accent: #0a84ff;
+  --accent-rgb: 10, 132, 255;
+  --success: #30d158;
+  --success-rgb: 48, 209, 88;
+  --danger: #ff453a;
+
+  --glass-bg: rgba(28, 32, 40, 0.55);
+  --glass-strong: rgba(32, 36, 46, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-1);
+  background-color: var(--bg-base);
+  /* Mesh-gradient pastel : donne de la matière à floutter derrière le verre */
+  background-image:
+    radial-gradient(at 16% 8%, rgba(0, 122, 255, 0.22), transparent 46%),
+    radial-gradient(at 84% 14%, rgba(88, 86, 214, 0.2), transparent 46%),
+    radial-gradient(at 78% 84%, rgba(52, 199, 89, 0.16), transparent 44%),
+    radial-gradient(at 14% 88%, rgba(255, 159, 10, 0.14), transparent 44%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+[data-theme='dark'] body {
+  background-image:
+    radial-gradient(at 16% 8%, rgba(10, 132, 255, 0.3), transparent 46%),
+    radial-gradient(at 84% 14%, rgba(94, 92, 230, 0.26), transparent 46%),
+    radial-gradient(at 78% 84%, rgba(48, 209, 88, 0.2), transparent 44%),
+    radial-gradient(at 14% 88%, rgba(255, 159, 10, 0.16), transparent 44%);
+}
+
+/* ---------- Surfaces verre ---------- */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+}
+
+.glass-strong {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  backdrop-filter: blur(30px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+}
+
+/* ---------- Boutons / champs ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 18px;
+  font-weight: 600;
+  font-size: 17px;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.12s ease,
+    opacity 0.12s ease,
+    filter 0.12s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.36);
+}
+.btn-glass {
+  background: var(--glass-bg);
+  color: var(--text-1);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.field {
+  width: 100%;
+  font-size: 17px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-1);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.field::placeholder {
+  color: var(--text-2);
+}
+.field:focus {
+  border-color: var(--accent);
+}
+
+/* Champs compacts des séries */
+.set-input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  padding: 11px 6px;
+  border-radius: 13px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-1);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.set-input::placeholder {
+  color: var(--text-2);
+  font-weight: 500;
+  opacity: 0.7;
+}
+.set-input:focus {
+  border-color: var(--accent);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-sheet {
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Crossfade 2 poses des schémas d'exercice */
+@keyframes pose-a {
+  0%, 38% { opacity: 1; }
+  50%, 88% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pose-b {
+  0%, 38% { opacity: 0; }
+  50%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.pose-a-anim {
+  animation: pose-a 2.1s ease-in-out infinite;
+}
+.pose-b-anim {
+  animation: pose-b 2.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pose-a-anim,
+  .pose-b-anim {
+    animation: none;
+  }
+  .pose-b-anim {
+    opacity: 0;
+  }
+}
+
+/* Confetti (célébration de PR) */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-12vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(108vh) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  will-change: transform;
+  animation: confetti-fall linear forwards;
+}
